@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pyare Insaan — Sonika's Corner 🍃</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Serif+Display:ital@0;1&family=Lato:wght@300;400&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --forest-deep: #1a2e1a;
+  --forest-mid: #2d4a2d;
+  --forest-light: #3d6b3d;
+  --moss: #5a7a4a;
+  --sage: #8aab78;
+  --mist: rgba(210,225,200,0.15);
+  --bark: #6b4c2a;
+  --warm-wood: #8b6340;
+  --cream: #f5f0e8;
+  --parchment: #ede8dc;
+  --gold: #c9a96e;
+  --gold-light: #e8c98a;
+  --text-primary: #2a1f14;
+  --text-secondary: #5a4a38;
+  --text-light: #8a7a68;
+  --glass-bg: rgba(255,252,245,0.08);
+  --glass-border: rgba(255,252,245,0.15);
+  --shadow-warm: 0 20px 60px rgba(42,31,20,0.3);
+  --shadow-soft: 0 8px 32px rgba(42,31,20,0.15);
+  --radius: 16px;
+  --radius-sm: 8px;
+  --transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'Lato', sans-serif;
+  background: var(--forest-deep);
+  color: var(--cream);
+  overflow-x: hidden;
+  cursor: default;
+}
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--forest-deep); }
+::-webkit-scrollbar-thumb { background: var(--moss); border-radius: 3px; }
+
+/* ===== ANIMATED BACKGROUND ===== */
+#bg-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+/* ===== PARTICLES ===== */
+#particles-container {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1; pointer-events: none;
+  overflow: hidden;
+}
+.leaf {
+  position: absolute;
+  width: 8px; height: 12px;
+  background: var(--sage);
+  border-radius: 50% 0 50% 0;
+  opacity: 0;
+  animation: leafFall linear infinite;
+}
+@keyframes leafFall {
+  0% { opacity: 0; transform: translateY(-20px) rotate(0deg); }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.3; }
+  100% { opacity: 0; transform: translateY(100vh) rotate(720deg) translateX(80px); }
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(201,169,110,0.4);
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  20% { opacity: 1; }
+  80% { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(-60vh) scale(1.5); }
+}
+
+/* ===== RAIN ===== */
+.rain-drop {
+  position: absolute;
+  width: 1px;
+  background: linear-gradient(transparent, rgba(180,210,255,0.6));
+  animation: rainFall linear infinite;
+}
+@keyframes rainFall {
+  0% { opacity: 0; transform: translateY(-10px); }
+  10% { opacity: 1; }
+  100% { opacity: 0.3; transform: translateY(100vh); }
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 0 2rem;
+  height: 70px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(26,46,26,0.7);
+  backdrop-filter: blur(20px) saturate(1.5);
+  border-bottom: 1px solid var(--glass-border);
+  transition: var(--transition);
+}
+nav.scrolled {
+  background: rgba(26,46,26,0.92);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.nav-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--moss), var(--bark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+  box-shadow: 0 0 0 4px rgba(201,169,110,0.15);
+  transition: var(--transition);
+}
+.nav-avatar:hover { box-shadow: 0 0 0 6px rgba(201,169,110,0.25); }
+.nav-brand-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: var(--gold-light);
+  letter-spacing: 0.02em;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.7);
+  transition: var(--transition);
+  position: relative;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.nav-links a:hover { color: var(--gold-light); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.nav-burger span { width: 24px; height: 2px; background: var(--cream); border-radius: 2px; transition: var(--transition); }
+
+/* ===== HERO ===== */
+#home {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: relative;
+  padding: 100px 2rem 4rem;
+  overflow: hidden;
+  text-align: center;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(45,74,45,0.6) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(107,76,42,0.4) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(26,46,26,0.9) 0%, transparent 60%),
+    linear-gradient(160deg, #0f1f0f 0%, #1a2e1a 40%, #2a1f14 100%);
+  z-index: 0;
+}
+.hero-mountains {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 50%;
+  z-index: 1;
+}
+.hero-mist {
+  position: absolute; bottom: 20%; left: 0; right: 0;
+  height: 120px;
+  background: linear-gradient(transparent, rgba(210,225,200,0.06), transparent);
+  animation: mistDrift 8s ease-in-out infinite;
+  z-index: 2;
+}
+@keyframes mistDrift {
+  0%, 100% { opacity: 0.5; transform: translateX(0); }
+  50% { opacity: 1; transform: translateX(20px); }
+}
+.hero-content {
+  position: relative; z-index: 5;
+  max-width: 800px;
+}
+.hero-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.3s forwards;
+}
+.hero-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  line-height: 0.95;
+  color: var(--cream);
+  margin-bottom: 1.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.6s forwards;
+  text-shadow: 0 4px 40px rgba(0,0,0,0.5);
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--gold-light);
+}
+.hero-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  font-weight: 300;
+  color: rgba(245,240,232,0.75);
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeUp 1s ease 0.9s forwards;
+}
+.hero-message {
+  display: inline-block;
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  padding: 1rem 2rem;
+  background: rgba(201,169,110,0.1);
+  border: 1px solid rgba(201,169,110,0.2);
+  border-radius: 60px;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  animation: fadeUp 1s ease 1.2s forwards;
+  line-height: 1.6;
+}
+.hero-scroll {
+  position: absolute; bottom: 2rem;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  color: rgba(245,240,232,0.4);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  animation: pulse 2s ease-in-out infinite;
+  z-index: 5;
+}
+.hero-scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(var(--gold), transparent);
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+
+/* ===== SECTION BASE ===== */
+section { position: relative; z-index: 10; padding: 6rem 2rem; }
+.section-inner { max-width: 1200px; margin: 0 auto; }
+.section-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-label::before {
+  content: '';
+  width: 30px; height: 1px;
+  background: var(--gold);
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: var(--cream);
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.section-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.1rem;
+  color: rgba(245,240,232,0.6);
+  line-height: 1.8;
+  max-width: 600px;
+  margin-bottom: 3rem;
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ===== GLASS CARD ===== */
+.glass-card {
+  background: rgba(255,252,245,0.05);
+  border: 1px solid rgba(255,252,245,0.1);
+  border-radius: var(--radius);
+  backdrop-filter: blur(20px);
+  transition: var(--transition);
+}
+.glass-card:hover {
+  background: rgba(255,252,245,0.08);
+  border-color: rgba(201,169,110,0.2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-warm);
+}
+
+/* ===== WEATHER SECTION ===== */
+#weather-picks { background: transparent; }
+.weather-card {
+  padding: 2.5rem;
+  border-radius: 24px;
+  display: flex; align-items: center; gap: 2rem;
+  flex-wrap: wrap;
+  background: rgba(255,252,245,0.06);
+  border: 1px solid rgba(255,252,245,0.12);
+  backdrop-filter: blur(20px);
+  margin-bottom: 2rem;
+}
+.weather-icon-wrap { font-size: 4rem; line-height: 1; }
+.weather-info h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  color: var(--cream);
+  margin-bottom: 0.25rem;
+}
+.weather-temp {
+  font-size: 3.5rem;
+  font-weight: 300;
+  color: var(--gold-light);
+  line-height: 1;
+}
+.weather-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  color: rgba(245,240,232,0.6);
+  font-style: italic;
+  margin-top: 0.5rem;
+}
+.weather-location {
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-top: 0.5rem;
+}
+.weather-message {
+  font-family: 'Caveat', cursive;
+  font-size: 1.15rem;
+  color: var(--cream);
+  padding: 1.5rem 2rem;
+  background: rgba(201,169,110,0.08);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 12px 12px 0;
+  line-height: 1.7;
+  margin-top: 1rem;
+}
+
+/* ===== MOOD CORNER ===== */
+#mood-corner { background: transparent; }
+.mood-grid {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+.mood-btn {
+  padding: 0.75rem 1.5rem;
+  border: 1px solid rgba(255,252,245,0.15);
+  border-radius: 60px;
+  background: rgba(255,252,245,0.05);
+  color: rgba(245,240,232,0.7);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex; align-items: center; gap: 8px;
+}
+.mood-btn:hover, .mood-btn.active {
+  background: rgba(201,169,110,0.15);
+  border-color: var(--gold);
+  color: var(--gold-light);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(201,169,110,0.15);
+}
+
+/* ===== DASHBOARD ===== */
+#dashboard { background: transparent; }
+.dashboard-tabs {
+  display: flex; gap: 0;
+  border-bottom: 1px solid rgba(255,252,245,0.1);
+  margin-bottom: 3rem;
+  overflow-x: auto;
+}
+.dash-tab {
+  padding: 1rem 2rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.5);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: var(--transition);
+  white-space: nowrap;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+}
+.dash-tab.active, .dash-tab:hover {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold);
+}
+.dash-panel { display: none; }
+.dash-panel.active { display: block; }
+
+/* ===== MUSIC CARDS ===== */
+.music-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.music-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: rgba(255,252,245,0.04);
+  border: 1px solid rgba(255,252,245,0.08);
+  transition: var(--transition);
+}
+.music-card:hover {
+  background: rgba(255,252,245,0.07);
+  border-color: rgba(201,169,110,0.2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-warm);
+}
+.music-thumb {
+  width: 100%; height: 160px;
+  border-radius: 10px;
+  object-fit: cover;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, var(--forest-mid), var(--bark));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3rem;
+}
+.music-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem;
+  color: var(--cream);
+  margin-bottom: 0.25rem;
+}
+.music-artist {
+  font-size: 0.82rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.music-why {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: rgba(245,240,232,0.55);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+.music-embed { border-radius: 10px; overflow: hidden; margin-top: 0.5rem; }
+.music-embed iframe { border-radius: 10px; }
+.play-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0.5rem 1rem;
+  background: rgba(201,169,110,0.15);
+  border: 1px solid rgba(201,169,110,0.3);
+  border-radius: 60px;
+  color: var(--gold-light);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-top: 0.75rem;
+}
+.play-btn:hover { background: rgba(201,169,110,0.25); }
+
+/* ===== MOVIE CARDS ===== */
+.movie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+.movie-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: rgba(255,252,245,0.04);
+  border: 1px solid rgba(255,252,245,0.08);
+  transition: var(--transition);
+  cursor: pointer;
+}
+.movie-card:hover {
+  border-color: rgba(201,169,110,0.25);
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.4);
+}
+.movie-poster {
+  width: 100%; aspect-ratio: 2/3;
+  object-fit: cover;
+  background: linear-gradient(160deg, var(--forest-mid) 0%, var(--bark) 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  position: relative;
+  overflow: hidden;
+}
+.movie-poster-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(transparent 50%, rgba(26,46,26,0.95) 100%);
+}
+.movie-poster-emoji {
+  font-size: 4rem;
+  z-index: 1;
+}
+.movie-info { padding: 1rem 1.2rem 1.2rem; }
+.movie-lang {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.35rem;
+}
+.movie-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.05rem;
+  color: var(--cream);
+  margin-bottom: 0.25rem;
+  line-height: 1.2;
+}
+.movie-meta {
+  display: flex; gap: 0.75rem; align-items: center;
+  font-size: 0.75rem;
+  color: rgba(245,240,232,0.5);
+  margin-bottom: 0.5rem;
+}
+.movie-rating {
+  color: var(--gold);
+  font-weight: 600;
+}
+.movie-why {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: rgba(245,240,232,0.55);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+.movie-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 0.4rem 0.9rem;
+  background: rgba(201,169,110,0.12);
+  border: 1px solid rgba(201,169,110,0.25);
+  border-radius: 60px;
+  color: var(--gold-light);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+.movie-btn:hover { background: rgba(201,169,110,0.22); }
+
+/* ===== BOOK CARDS ===== */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.book-card {
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: rgba(255,252,245,0.04);
+  border: 1px solid rgba(255,252,245,0.08);
+  display: flex; gap: 1.2rem;
+  transition: var(--transition);
+}
+.book-card:hover {
+  background: rgba(255,252,245,0.07);
+  border-color: rgba(201,169,110,0.2);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-warm);
+}
+.book-spine {
+  width: 70px; height: 100px;
+  border-radius: 4px 8px 8px 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  box-shadow: -3px 3px 10px rgba(0,0,0,0.3), inset -2px 0 6px rgba(0,0,0,0.2);
+}
+.book-details { flex: 1; min-width: 0; }
+.book-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: var(--cream);
+  margin-bottom: 0.2rem;
+  line-height: 1.25;
+}
+.book-author {
+  font-size: 0.78rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  margin-bottom: 0.5rem;
+}
+.book-why {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: rgba(245,240,232,0.55);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+.book-links { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.book-link {
+  padding: 0.3rem 0.7rem;
+  background: rgba(201,169,110,0.1);
+  border: 1px solid rgba(201,169,110,0.2);
+  border-radius: 30px;
+  color: var(--gold-light);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+.book-link:hover { background: rgba(201,169,110,0.2); }
+
+/* ===== ABOUT SECTION ===== */
+#about {
+  text-align: center;
+  padding: 8rem 2rem;
+}
+.about-inner {
+  max-width: 700px;
+  margin: 0 auto;
+}
+.about-icon {
+  font-size: 3rem;
+  margin-bottom: 2rem;
+  animation: sway 4s ease-in-out infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+.about-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 300;
+  line-height: 2;
+  color: rgba(245,240,232,0.75);
+  margin-bottom: 2rem;
+}
+.about-signature {
+  font-family: 'Caveat', cursive;
+  font-size: 1.5rem;
+  color: var(--gold-light);
+}
+
+/* ===== FOOTER ===== */
+footer {
+  position: relative;
+  text-align: center;
+  padding: 4rem 2rem;
+  border-top: 1px solid rgba(255,252,245,0.08);
+  overflow: hidden;
+}
+.footer-main {
+  font-family: 'Caveat', cursive;
+  font-size: 1.6rem;
+  color: var(--gold-light);
+  margin-bottom: 0.75rem;
+}
+.footer-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-style: italic;
+  color: rgba(245,240,232,0.45);
+}
+.firefly {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 8px var(--gold-light), 0 0 20px rgba(232,201,138,0.5);
+  animation: fireflyGlow linear infinite;
+}
+@keyframes fireflyGlow {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 1; }
+  50% { opacity: 0.6; transform: translate(var(--fx), var(--fy)); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx2), var(--fy2)); }
+}
+
+/* ===== MOBILE NAV ===== */
+.mobile-menu {
+  position: fixed; top: 70px; left: 0; right: 0;
+  background: rgba(26,46,26,0.96);
+  backdrop-filter: blur(20px);
+  z-index: 999;
+  padding: 1.5rem 2rem;
+  display: none;
+  flex-direction: column; gap: 1.5rem;
+  border-bottom: 1px solid rgba(255,252,245,0.1);
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,0.7);
+}
+
+/* ===== DIVIDER ===== */
+.ornament-divider {
+  text-align: center;
+  color: rgba(201,169,110,0.3);
+  font-size: 1.2rem;
+  margin: 1rem 0 3rem;
+  letter-spacing: 0.5em;
+}
+
+/* ===== WEATHER LOADING ===== */
+.weather-loading {
+  display: flex; align-items: center; gap: 12px;
+  color: rgba(245,240,232,0.5);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+}
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(201,169,110,0.2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-burger { display: flex; }
+  .music-grid, .book-grid { grid-template-columns: 1fr; }
+  .movie-grid { grid-template-columns: repeat(2, 1fr); }
+  .weather-card { flex-direction: column; gap: 1rem; }
+  .book-card { flex-direction: column; }
+  .book-spine { width: 100%; height: 80px; }
+  section { padding: 4rem 1.2rem; }
+}
+@media (max-width: 480px) {
+  .movie-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 3rem; }
+  .mood-btn { padding: 0.6rem 1rem; font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background Canvas -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Particles Container -->
+<div id="particles-container"></div>
+
+<!-- ===== NAVIGATION ===== -->
+<nav id="navbar">
+  <div class="nav-brand">
+    <div class="nav-avatar">🌿</div>
+    <span class="nav-brand-text">Sonika's Corner 🍃</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#weather-picks">Weather</a></li>
+    <li><a href="#dashboard">Music</a></li>
+    <li><a href="#dashboard">Movies</a></li>
+    <li><a href="#dashboard">Books</a></li>
+    <li><a href="#mood-corner">Mood</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="nav-burger" id="burger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home" onclick="closeMenu()">Home</a>
+  <a href="#weather-picks" onclick="closeMenu()">Weather Picks</a>
+  <a href="#dashboard" onclick="closeMenu()">Music · Movies · Books</a>
+  <a href="#mood-corner" onclick="closeMenu()">Mood Corner</a>
+  <a href="#about" onclick="closeMenu()">About</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-mist"></div>
+
+  <!-- SVG Mountains -->
+  <svg class="hero-mountains" viewBox="0 0 1440 400" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,400 L0,280 L120,200 L240,260 L360,160 L480,220 L600,120 L720,200 L840,100 L960,180 L1080,80 L1200,160 L1320,60 L1440,140 L1440,400 Z" fill="rgba(26,46,26,0.6)"/>
+    <path d="M0,400 L0,320 L180,240 L300,290 L420,200 L540,260 L660,170 L780,230 L900,150 L1020,210 L1140,140 L1260,200 L1380,130 L1440,170 L1440,400 Z" fill="rgba(20,36,20,0.8)"/>
+    <path d="M0,400 L0,360 L240,300 L480,340 L720,280 L960,320 L1200,270 L1440,310 L1440,400 Z" fill="rgba(15,27,15,0.9)"/>
+    <!-- Pine trees -->
+    <g fill="rgba(45,74,45,0.7)">
+      <polygon points="80,360 95,300 110,360"/>
+      <polygon points="75,380 95,310 115,380"/>
+      <polygon points="200,355 215,295 230,355"/>
+      <polygon points="195,375 215,305 235,375"/>
+      <polygon points="1300,358 1315,298 1330,358"/>
+      <polygon points="1295,378 1315,308 1335,378"/>
+      <polygon points="1380,362 1395,302 1410,362"/>
+    </g>
+  </svg>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">A Birthday Gift, Crafted with Care</p>
+    <h1 class="hero-title"><em>Pyare</em><br>Insaan</h1>
+    <p class="hero-subtitle">
+      For the one who finds beauty in words, warmth in music,<br>
+      and a whole world in the quiet between pages.
+    </p>
+    <div class="hero-message" id="heroMessage">
+      ✨ &nbsp;Hello Pyare Insaan, tumhara yeh kona sirf tumhare liye bana hai —<br>
+      aaj ka mausam aur tumhara mood milkar kuch khaas chun kar laaye hain.
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    scroll
+  </div>
+</section>
+
+<!-- ===== WEATHER SECTION ===== -->
+<section id="weather-picks">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Live from Sangaria</p>
+      <h2 class="section-title">Today's Weather</h2>
+      <p class="section-desc">The sky speaks its own poetry — and today it has something to say.</p>
+    </div>
+
+    <div class="reveal reveal-delay-1">
+      <div class="weather-card glass-card" id="weatherCard">
+        <div class="weather-loading">
+          <div class="spinner"></div>
+          <span>Reading the sky over Sangaria…</span>
+        </div>
+      </div>
+      <div class="weather-message" id="weatherMessage" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament-divider">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+<!-- ===== MOOD CORNER ===== -->
+<section id="mood-corner">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">How are you feeling?</p>
+      <h2 class="section-title">Mood Corner</h2>
+      <p class="section-desc">Choose your mood and let this little corner rearrange itself just for you.</p>
+    </div>
+    <div class="mood-grid reveal reveal-delay-1">
+      <button class="mood-btn active" data-mood="chill" onclick="setMood('chill')">🌿 Chill</button>
+      <button class="mood-btn" data-mood="happy" onclick="setMood('happy')">☀️ Happy</button>
+      <button class="mood-btn" data-mood="romantic" onclick="setMood('romantic')">🌸 Romantic</button>
+      <button class="mood-btn" data-mood="sad" onclick="setMood('sad')">🌧️ Melancholic</button>
+      <button class="mood-btn" data-mood="motivational" onclick="setMood('motivational')">🔥 Motivated</button>
+      <button class="mood-btn" data-mood="peaceful" onclick="setMood('peaceful')">🌙 Peaceful</button>
+    </div>
+  </div>
+</section>
+
+<div class="ornament-divider">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+<!-- ===== DASHBOARD ===== -->
+<section id="dashboard">
+  <div class="section-inner">
+    <div class="reveal">
+      <p class="section-label">Curated For You</p>
+      <h2 class="section-title">Your Personal Picks</h2>
+      <p class="section-desc">Based on the weather and your mood — these were chosen just for you.</p>
+    </div>
+
+    <div class="dashboard-tabs reveal reveal-delay-1">
+      <button class="dash-tab active" onclick="showTab('music')">🎵 Music For You</button>
+      <button class="dash-tab" onclick="showTab('movies')">🎬 Movies For You</button>
+      <button class="dash-tab" onclick="showTab('books')">📚 Books For You</button>
+    </div>
+
+    <div id="panel-music" class="dash-panel active reveal reveal-delay-2">
+      <div class="music-grid" id="musicGrid"></div>
+    </div>
+    <div id="panel-movies" class="dash-panel reveal reveal-delay-2">
+      <div class="movie-grid" id="movieGrid"></div>
+    </div>
+    <div id="panel-books" class="dash-panel reveal reveal-delay-2">
+      <div class="book-grid" id="bookGrid"></div>
+    </div>
+  </div>
+</section>
+
+<div class="ornament-divider">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-icon reveal">🌲</div>
+    <div class="section-label reveal" style="justify-content:center;">This little corner</div>
+    <h2 class="section-title reveal" style="margin-bottom:1.5rem;">Built with everything good</h2>
+    <p class="about-text reveal">
+      This little corner was built with books, weather, music, movies, and a lot of good wishes.
+      It carries forest mornings and rainy evenings. It holds the kind of warmth that only a good friendship knows —
+      the kind that doesn't need explanation, only presence.
+      <br><br>
+      May every season bring a beautiful story. May every playlist feel like home.
+      And may this birthday feel as extraordinary as you are.
+    </p>
+    <div class="about-signature reveal">— with love and forest magic 🍃</div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer id="footer">
+  <div class="footer-main">Birthday Gift to My Favourite personSonika Bansal ❤️</div>
+  <div class="footer-sub">May every season bring a beautiful story.</div>
+</footer>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+/* ===================================================
+   PYARE INSAAN — Complete JS
+   =================================================== */
+
+// ---- STATE ----
+let currentMood = 'chill';
+let currentWeather = 'cloudy'; // default until API loads
+let currentTab = 'music';
+
+// ---- WEATHER API ----
+const WEATHER_API_KEY = 'd8f0acdbc690fc58f937d57940d7fce7';
+ // Replace with your key
+const CITY = 'Sangaria';
+const COUNTRY = 'IN';
+
+async function fetchWeather() {
+  try {
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${CITY},${COUNTRY}&appid=${WEATHER_API_KEY}&units=metric`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+
+    const temp = Math.round(data.main.temp);
+    const desc = data.weather[0].description;
+    const main = data.weather[0].main.toLowerCase();
+    const feelsLike = Math.round(data.main.feels_like);
+
+    // Map to our weather types
+    if (main.includes('rain') || main.includes('drizzle')) currentWeather = 'rainy';
+    else if (main.includes('cloud')) currentWeather = 'cloudy';
+    else if (main.includes('clear')) currentWeather = 'sunny';
+    else if (main.includes('snow') || temp < 10) currentWeather = 'cold';
+    else if (main.includes('fog') || main.includes('mist')) currentWeather = 'foggy';
+    else if (main.includes('wind')) currentWeather = 'windy';
+    else currentWeather = 'cloudy';
+
+    renderWeather(temp, desc, feelsLike);
+    updateAll();
+  } catch (e) {
+    // Fallback: simulate pleasant weather
+    renderWeatherFallback();
+    updateAll();
+  }
+}
+
+function getWeatherEmoji(w) {
+  const map = {
+    sunny: '☀️', rainy: '🌧️', cloudy: '⛅', cold: '❄️', foggy: '🌫️', windy: '🌬️'
+  };
+  return map[w] || '⛅';
+}
+
+function renderWeather(temp, desc, feelsLike) {
+  const card = document.getElementById('weatherCard');
+  card.innerHTML = `
+    <div class="weather-icon-wrap">${getWeatherEmoji(currentWeather)}</div>
+    <div class="weather-info">
+      <div class="weather-location">📍 Sangaria, Rajasthan</div>
+      <h2>${currentWeather.charAt(0).toUpperCase() + currentWeather.slice(1)}</h2>
+      <div class="weather-temp">${temp}°C</div>
+      <div class="weather-desc">${desc} · Feels like ${feelsLike}°C</div>
+    </div>
+  `;
+  showWeatherMessage();
+}
+
+function renderWeatherFallback() {
+  currentWeather = 'cloudy';
+  const card = document.getElementById('weatherCard');
+  card.innerHTML = `
+    <div class="weather-icon-wrap">⛅</div>
+    <div class="weather-info">
+      <div class="weather-location">📍 Sangaria, Rajasthan</div>
+      <h2>Partly Cloudy</h2>
+      <div class="weather-temp">28°C</div>
+      <div class="weather-desc">Calm and pleasant today</div>
+    </div>
+  `;
+  showWeatherMessage();
+}
+
+// ---- WEATHER MESSAGES ----
+const weatherMessages = {
+  sunny: [
+    "Sangaria is bathed in golden light today 🌞 — the sky feels like it's smiling. Perfect for an uplifting soundtrack, a story that makes you walk a little taller, and a film that leaves warmth in your chest.",
+    "The sun is generous today ☀️ — and so is the day. Let bright melodies, an inspiring book, and a feel-good film make it even better."
+  ],
+  rainy: [
+    "Sangaria is wrapped in gentle rain today 🌧️ — the kind that makes everything feel slower, warmer, more honest. A perfect evening for soft music, a deeply felt story, and a film that understands feelings.",
+    "The rain is writing its own poetry outside ☔ — and this corner has found some words to match it. Curl up with something beautiful today."
+  ],
+  cloudy: [
+    "Sangaria is soft and overcast today ⛅ — like a quiet afternoon that doesn't need to hurry. A calm playlist, thoughtful pages, and meaningful cinema feel just right.",
+    "The clouds are telling stories today 🌤️ — reflective and calm. Perhaps this is a day for slow pages, meaningful music, and cinema that stays with you."
+  ],
+  cold: [
+    "Sangaria feels wrapped in a winter hug today ❄️ — the kind that makes you want warm chai, a thick book, and something playing softly in the background. All three are here.",
+    "Cold days deserve the warmest picks ☕ — music that wraps around you, books that feel like blankets, and films that make the cold feel cozy."
+  ],
+  foggy: [
+    "Sangaria is dreaming in mist today 🌫️ — everything soft-edged and beautifully uncertain. A perfect mood for atmospheric music, lyrical literature, and quiet cinema.",
+    "The fog has made the world look like a painting 🎨 — and this corner has found music, books, and films to match that gentle mystery."
+  ],
+  windy: [
+    "The wind is in a storytelling mood over Sangaria today 🌬️ — restless and full of energy. Time for music that moves, stories that travel, and films that take you somewhere new.",
+    "Sangaria's wind is whispering today 🍃 — and this corner listened. Some beautiful picks that match its wandering spirit."
+  ]
+};
+
+function showWeatherMessage() {
+  const msgs = weatherMessages[currentWeather] || weatherMessages.cloudy;
+  const msg = msgs[Math.floor(Math.random() * msgs.length)];
+  const el = document.getElementById('weatherMessage');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ---- MOOD ----
+function setMood(mood) {
+  currentMood = mood;
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-mood="${mood}"]`).classList.add('active');
+  updateAll();
+}
+
+function updateAll() {
+  renderMusic();
+  renderMovies();
+  renderBooks();
+}
+
+// ---- MUSIC DATA ----
+const musicData = {
+  'rainy-chill': [
+    { title: 'Kabira', artist: 'Tochi Raina & Rekha Bhardwaj', emoji: '🎧', why: 'Rain and this song were made for the same quiet hour.', spotify: 'https://open.spotify.com/embed/track/0joPmpiH9e0f6VcOveDHAY', yt: 'https://www.youtube.com/embed/vMDFJARALm0' },
+    { title: 'Kun Faya Kun', artist: 'A.R. Rahman, Javed Ali', emoji: '🕊️', why: 'When rain falls, the soul softens. This song knows why.', spotify: null, yt: 'https://www.youtube.com/embed/T94PHkuydcw' },
+    { title: 'Lo-fi Monsoon Vibes', artist: 'Various Artists', emoji: '🌧️', why: 'The soundtrack of a rainy afternoon you never want to end.', spotify: 'https://open.spotify.com/embed/playlist/37i9dQZF1DX3Ogo9pFvBkY', yt: null },
+  ],
+  'rainy-romantic': [
+    { title: 'Tum Se Hi', artist: 'Mohit Chauhan', emoji: '🌸', why: 'Rain and longing — this song is both, perfectly.', spotify: null, yt: 'https://www.youtube.com/embed/z9f0lW2BI4Q' },
+    { title: 'Kal Ho Naa Ho', artist: 'Sonu Nigam', emoji: '💛', why: 'Gentle rain, gentle feeling. This song holds them both.', spotify: null, yt: 'https://www.youtube.com/embed/PN7U_625Gy0' },
+  ],
+  'sunny-happy': [
+    { title: 'Gulabi Aankhen', artist: 'Mohammed Rafi', emoji: '🌻', why: 'Sunshine has its own melody — this is it.', spotify: null, yt: 'https://www.youtube.com/embed/RRIHkVF6O9s' },
+    { title: 'Badtameez Dil', artist: 'Benny Dayal', emoji: '☀️', why: 'Sunny days and this song — energy you cannot resist.', spotify: null, yt: 'https://www.youtube.com/embed/II2EO3Nw4m0' },
+    { title: 'Happy — Pharrell Williams', artist: 'Pharrell Williams', emoji: '🎉', why: 'If happiness had a sound, this would be it.', spotify: 'https://open.spotify.com/embed/track/60nZcImufyMA1MKQY3dcCH', yt: null },
+  ],
+  'sunny-motivational': [
+    { title: '52 Gaj Ka Daman', artist: 'Renuka Panwar', emoji: '💪', why: 'Bright sky, bright spirit. This one lifts everything.', spotify: null, yt: 'https://www.youtube.com/embed/T_y5LbE6pDs' },
+    { title: 'Eye of the Tiger', artist: 'Survivor', emoji: '🔥', why: 'Sunny days call for peak energy. Here it is.', spotify: 'https://open.spotify.com/embed/track/2KH16WveTQWT6KOG9Rg6e2', yt: null },
+  ],
+  'cloudy-chill': [
+    { title: 'Iktara', artist: 'Kavita Seth', emoji: '🌿', why: 'Cloudy days and this song share the same beautiful stillness.', spotify: null, yt: 'https://www.youtube.com/embed/RFQ0VmLmCXs' },
+    { title: 'Channa Mereya', artist: 'Arijit Singh', emoji: '🌤️', why: 'The clouds understand this song. So will you.', spotify: null, yt: 'https://www.youtube.com/embed/284Ov7ysmfA' },
+    { title: 'Coffee Shop Lo-fi', artist: 'Lofi Girl', emoji: '☕', why: 'Perfect study companion for a cloudy, reflective afternoon.', spotify: 'https://open.spotify.com/embed/playlist/0vvXsWCC9xrXsKd4eVgBy5', yt: null },
+  ],
+  'cold-peaceful': [
+    { title: 'Ae Dil Hai Mushkil', artist: 'Arijit Singh', emoji: '❄️', why: 'Cold days deserve warm, honest feelings. This song delivers.', spotify: null, yt: 'https://www.youtube.com/embed/6FURuLYrR_Q' },
+    { title: 'Clair de Lune', artist: 'Debussy', emoji: '🌙', why: 'Cold air, moonlight, and this — a perfect winter evening.', spotify: 'https://open.spotify.com/embed/track/5BCTyd2XO5wfNZRDj8gWOX', yt: null },
+  ],
+  'any-sad': [
+    { title: 'Tere Bina', artist: 'Guru (AR Rahman)', emoji: '🌧️', why: 'Some feelings need music that truly understands them.', spotify: null, yt: 'https://www.youtube.com/embed/ZSO2Bsxf-vQ' },
+    { title: 'Fix You', artist: 'Coldplay', emoji: '💙', why: 'When everything feels heavy, this song holds the weight with you.', spotify: 'https://open.spotify.com/embed/track/7LVHVU3tWfcxj5aiPFEW4Q', yt: null },
+    { title: 'Pehla Nasha', artist: 'Udit Narayan & Sadhana', emoji: '🌸', why: 'A gentle, nostalgic ache — this one is soft medicine.', spotify: null, yt: 'https://www.youtube.com/embed/GnNS3R2HAUI' },
+  ],
+  'any-peaceful': [
+    { title: 'Breathe (2 AM)', artist: 'Anna Nalick', emoji: '🌙', why: 'Late nights, quiet thoughts, and this song understand each other.', spotify: null, yt: 'https://www.youtube.com/embed/oBSNMb_bXz0' },
+    { title: 'Raat Akeli Hai', artist: 'Lata Mangeshkar', emoji: '✨', why: 'The old classics always knew how to hold the night gently.', spotify: null, yt: null },
+    { title: 'Weightless', artist: 'Marconi Union', emoji: '🌊', why: 'The most relaxing song ever recorded. This evening deserves it.', spotify: 'https://open.spotify.com/embed/track/4Rvda2vu1LdgNM7yVmgZWt', yt: null },
+  ],
+};
+
+function getMusicKey() {
+  const moodKeys = ['sad', 'peaceful'];
+  if (moodKeys.includes(currentMood)) return `any-${currentMood}`;
+  const wm = `${currentWeather}-${currentMood}`;
+  return musicData[wm] ? wm : `${currentWeather}-chill`;
+}
+
+function renderMusic() {
+  const key = getMusicKey();
+  let songs = musicData[key] || musicData['cloudy-chill'];
+  // Fallback
+  if (!songs) songs = musicData['cloudy-chill'];
+
+  const grid = document.getElementById('musicGrid');
+  grid.innerHTML = songs.map(s => `
+    <div class="music-card">
+      <div class="music-thumb">${s.emoji}</div>
+      <div class="music-title">${s.title}</div>
+      <div class="music-artist">${s.artist}</div>
+      <div class="music-why">${s.why}</div>
+      ${s.spotify ? `<div class="music-embed"><iframe style="border-radius:12px" src="${s.spotify}" width="100%" height="80" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>` : ''}
+      ${s.yt ? `<div class="music-embed"><iframe width="100%" height="120" src="${s.yt}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy" style="border-radius:10px;"></iframe></div>` : ''}
+    </div>
+  `).join('');
+}
+
+// ---- MOVIE DATA ----
+const movieData = {
+  'rainy-romantic': [
+    { title: 'The Lunchbox', lang: 'Hindi', genre: 'Drama · Romance', rating: '8.0', emoji: '🍱', why: 'Rain makes this story feel even more intimate and real.', trailer: 'https://www.youtube.com/results?search_query=The+Lunchbox+trailer' },
+    { title: 'Jab We Met', lang: 'Hindi', genre: 'Romance · Comedy', rating: '7.9', emoji: '🚂', why: 'Rainy days and Geet — the most perfect pairing.', trailer: 'https://www.youtube.com/results?search_query=Jab+We+Met+trailer' },
+    { title: 'Before Sunrise', lang: 'English', genre: 'Romance · Drama', rating: '8.1', emoji: '🌅', why: 'For the nights when you want conversations that matter.', trailer: 'https://www.youtube.com/results?search_query=Before+Sunrise+trailer' },
+    { title: 'Qismat', lang: 'Punjabi', genre: 'Romance · Drama', rating: '7.2', emoji: '💛', why: 'Punjab\'s rain and this love story speak the same language.', trailer: 'https://www.youtube.com/results?search_query=Qismat+film+trailer' },
+  ],
+  'sunny-happy': [
+    { title: 'Zindagi Na Milegi Dobara', lang: 'Hindi', genre: 'Drama · Adventure', rating: '8.2', emoji: '🌊', why: 'Sunshine was made for this film. It will make you want to travel.', trailer: 'https://www.youtube.com/results?search_query=ZNMD+trailer' },
+    { title: 'Yeh Jawaani Hai Deewani', lang: 'Hindi', genre: 'Romance · Drama', rating: '7.3', emoji: '🎉', why: 'Life, friendship, and beautiful places — perfect for a happy sunny day.', trailer: 'https://www.youtube.com/results?search_query=YJHD+trailer' },
+    { title: 'Carry On Jatta', lang: 'Punjabi', genre: 'Comedy', rating: '7.5', emoji: '😂', why: 'Pure Punjabi comedy gold — laughter guaranteed.', trailer: 'https://www.youtube.com/results?search_query=Carry+On+Jatta+trailer' },
+    { title: 'The Secret Life of Walter Mitty', lang: 'English', genre: 'Adventure · Drama', rating: '7.3', emoji: '🗺️', why: 'Bright and beautiful — this film will make you dream bigger.', trailer: 'https://www.youtube.com/results?search_query=Walter+Mitty+trailer' },
+  ],
+  'cloudy-chill': [
+    { title: 'Karwaan', lang: 'Hindi', genre: 'Drama · Comedy', rating: '7.3', emoji: '🚐', why: 'Cloudy vibes, an unexpected road trip, and real human moments.', trailer: 'https://www.youtube.com/results?search_query=Karwaan+trailer' },
+    { title: 'Wake Up Sid', lang: 'Hindi', genre: 'Drama · Romance', rating: '7.4', emoji: '🌧️', why: 'Overcast skies and this film share the same gentle coming-of-age soul.', trailer: 'https://www.youtube.com/results?search_query=Wake+Up+Sid+trailer' },
+    { title: 'Little Forest', lang: 'Japanese', genre: 'Drama · Slice of Life', rating: '7.7', emoji: '🌿', why: 'Quiet, beautiful, seasonal — like today\'s clouds, it soothes.', trailer: 'https://www.youtube.com/results?search_query=Little+Forest+2014+trailer' },
+    { title: 'Sufna', lang: 'Punjabi', genre: 'Romance', rating: '7.6', emoji: '🌾', why: 'Punjab fields and a love so simple it feels like breathing.', trailer: 'https://www.youtube.com/results?search_query=Sufna+trailer' },
+  ],
+  'any-motivational': [
+    { title: '12th Fail', lang: 'Hindi', genre: 'Drama · Biography', rating: '9.0', emoji: '📖', why: 'One of the most inspiring Indian films ever made. Unmissable.', trailer: 'https://www.youtube.com/results?search_query=12th+Fail+trailer' },
+    { title: 'Bhaag Milkha Bhaag', lang: 'Hindi', genre: 'Biography · Sports', rating: '7.6', emoji: '🏃', why: 'The story of rising — every frame carries the weight of real spirit.', trailer: 'https://www.youtube.com/results?search_query=Bhaag+Milkha+Bhaag+trailer' },
+    { title: 'The Pursuit of Happyness', lang: 'English', genre: 'Drama · Biography', rating: '8.0', emoji: '💼', why: 'Some stories remind you what humans are truly capable of.', trailer: 'https://www.youtube.com/results?search_query=Pursuit+of+Happyness+trailer' },
+  ],
+  'any-sad': [
+    { title: 'Masaan', lang: 'Hindi', genre: 'Drama', rating: '8.2', emoji: '🌊', why: 'Honest, aching, and quietly beautiful — it meets grief with grace.', trailer: 'https://www.youtube.com/results?search_query=Masaan+trailer' },
+    { title: 'Taare Zameen Par', lang: 'Hindi', genre: 'Drama', rating: '8.4', emoji: '⭐', why: 'This one is medicine for the heart. Bring tissues.', trailer: 'https://www.youtube.com/results?search_query=Taare+Zameen+Par+trailer' },
+    { title: 'Good Will Hunting', lang: 'English', genre: 'Drama', rating: '8.3', emoji: '🧠', why: 'About pain, potential, and the healing power of being truly seen.', trailer: 'https://www.youtube.com/results?search_query=Good+Will+Hunting+trailer' },
+  ],
+  'any-peaceful': [
+    { title: 'Piku', lang: 'Hindi', genre: 'Drama · Comedy', rating: '7.5', emoji: '🚗', why: 'A gentle, warm film about ordinary life and extraordinary love.', trailer: 'https://www.youtube.com/results?search_query=Piku+trailer' },
+    { title: 'English Vinglish', lang: 'Hindi', genre: 'Drama', rating: '7.8', emoji: '🍳', why: 'Quiet dignity and self-discovery. A film that stays with you.', trailer: 'https://www.youtube.com/results?search_query=English+Vinglish+trailer' },
+    { title: 'Chef\'s Table', lang: 'English', genre: 'Documentary', rating: '8.6', emoji: '🍽️', why: 'Peaceful, beautiful, and deeply inspiring — a visual meditation.', trailer: 'https://www.youtube.com/results?search_query=Chef+Table+Netflix+trailer' },
+  ],
+};
+
+function getMovieKey() {
+  const moodOverride = ['motivational', 'sad', 'peaceful'];
+  if (moodOverride.includes(currentMood)) return `any-${currentMood}`;
+  const key = `${currentWeather}-${currentMood}`;
+  if (movieData[key]) return key;
+  return `cloudy-chill`;
+}
+
+function renderMovies() {
+  const key = getMovieKey();
+  const movies = movieData[key] || movieData['cloudy-chill'];
+  const grid = document.getElementById('movieGrid');
+  grid.innerHTML = movies.map(m => `
+    <div class="movie-card">
+      <div class="movie-poster">
+        <div class="movie-poster-emoji">${m.emoji}</div>
+        <div class="movie-poster-overlay"></div>
+      </div>
+      <div class="movie-info">
+        <div class="movie-lang">${m.lang}</div>
+        <div class="movie-title">${m.title}</div>
+        <div class="movie-meta">
+          <span>${m.genre}</span>
+          <span>·</span>
+          <span class="movie-rating">★ ${m.rating}</span>
+        </div>
+        <div class="movie-why">${m.why}</div>
+        <a href="${m.trailer}" target="_blank" class="movie-btn">▶ Trailer</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- BOOK DATA ----
+const bookColors = ['#2d5a27', '#6b4c2a', '#2a4a6b', '#5a2a4a', '#4a5a2a', '#2a5a5a'];
+
+const bookData = {
+  'rainy': [
+    { title: 'Godaan', author: 'Munshi Premchand', emoji: '📗', color: '#2d5a27', why: 'Rain and Premchand\'s village world — both honest, both beautiful.', gr: 'https://www.goodreads.com/book/show/1126686.Godaan', amazon: 'https://www.amazon.in/s?k=Godaan+Premchand' },
+    { title: 'Madhushala', author: 'Harivansh Rai Bachchan', emoji: '📕', color: '#6b2a2a', why: 'Poetry that sounds like rain on a rooftop. Perfect for today.', gr: 'https://www.goodreads.com/book/show/1569218.Madhushala', amazon: 'https://www.amazon.in/s?k=Madhushala+Bachchan' },
+    { title: 'Ve Shaam Kuch Ajeeb Thi', author: 'Gulzar', emoji: '📘', color: '#2a3a6b', why: 'Gulzar understands rainy evenings like no one else.', gr: 'https://www.goodreads.com/search?q=gulzar+poems', amazon: 'https://www.amazon.in/s?k=Gulzar+poetry' },
+  ],
+  'sunny': [
+    { title: 'Pinjar', author: 'Amrita Pritam', emoji: '📙', color: '#6b4a2a', why: 'A luminous, powerful story — as bright and brave as the sun.', gr: 'https://www.goodreads.com/book/show/1031393.Pinjar', amazon: 'https://www.amazon.in/s?k=Pinjar+Amrita+Pritam' },
+    { title: 'Gitanjali', author: 'Rabindranath Tagore', emoji: '📗', color: '#2a6b3a', why: 'Golden words for a golden day. These poems sing.', gr: 'https://www.goodreads.com/book/show/17609.Gitanjali', amazon: 'https://www.amazon.in/s?k=Gitanjali+Tagore' },
+  ],
+  'cloudy': [
+    { title: 'Nirmala', author: 'Munshi Premchand', emoji: '📕', color: '#5a2a2a', why: 'Cloudy days are honest days. So is this novel.', gr: 'https://www.goodreads.com/book/show/1565396.Nirmala', amazon: 'https://www.amazon.in/s?k=Nirmala+Premchand' },
+    { title: 'Dharti Dhan Na Apna', author: 'Jagdish Chandra', emoji: '📗', color: '#2a5a3a', why: 'A quiet, cloudy afternoon deserves this quiet, powerful story.', gr: 'https://www.goodreads.com/search?q=Dharti+Dhan+Na+Apna', amazon: 'https://www.amazon.in/s?k=Dharti+Dhan+Na+Apna' },
+    { title: 'Kavita Kosh — Dushyant Kumar', author: 'Dushyant Kumar', emoji: '📘', color: '#2a3a5a', why: 'Overcast skies and Dushyant\'s ghazals share the same restless heart.', gr: 'https://www.goodreads.com/search?q=Dushyant+Kumar+poetry', amazon: 'https://www.amazon.in/s?k=Dushyant+Kumar+poetry' },
+  ],
+  'cold': [
+    { title: 'Antim Aranya', author: 'Nirmal Verma', emoji: '📘', color: '#2a3a5a', why: 'Nirmal Verma writes cold landscapes with uncommon warmth.', gr: 'https://www.goodreads.com/search?q=Nirmal+Verma', amazon: 'https://www.amazon.in/s?k=Nirmal+Verma' },
+    { title: 'Teen Ekant', author: 'Nirmal Verma', emoji: '📗', color: '#2a5a4a', why: 'Cold evenings and solitude — this collection understands both.', gr: 'https://www.goodreads.com/search?q=Nirmal+Verma+stories', amazon: 'https://www.amazon.in/s?k=Nirmal+Verma+stories' },
+  ],
+  'mood-sad': [
+    { title: 'Kagaz Te Canvas', author: 'Amrita Pritam', emoji: '📙', color: '#6b3a2a', why: 'Amrita Pritam wrote grief like it was made of light. For tender days.', gr: 'https://www.goodreads.com/search?q=Amrita+Pritam', amazon: 'https://www.amazon.in/s?k=Amrita+Pritam' },
+    { title: 'Suryakant ka Antim Prem', author: 'Mahadevi Verma', emoji: '📕', color: '#5a2a3a', why: 'Mahadevi understood longing with impossible grace. For today.', gr: 'https://www.goodreads.com/search?q=Mahadevi+Verma', amazon: 'https://www.amazon.in/s?k=Mahadevi+Verma' },
+  ],
+  'mood-motivational': [
+    { title: 'Agni Ki Udaan', author: 'A.P.J. Abdul Kalam', emoji: '📗', color: '#2a6b2a', why: 'A scientist, a dreamer, a teacher — this life will ignite something in you.', gr: 'https://www.goodreads.com/book/show/634583.Wings_of_Fire', amazon: 'https://www.amazon.in/s?k=Wings+of+Fire+Kalam+Hindi' },
+    { title: 'Alchemist (Hindi)', author: 'Paulo Coelho', emoji: '📘', color: '#2a3a6b', why: 'The universe conspires for those who truly want something. Believe it.', gr: 'https://www.goodreads.com/book/show/865.The_Alchemist', amazon: 'https://www.amazon.in/s?k=Alchemist+Hindi' },
+    { title: 'Dharamveer Bharati — Andha Yug', author: 'Dharamveer Bharati', emoji: '📕', color: '#6b2a2a', why: 'When you need strength, this classic reminds you what endurance looks like.', gr: 'https://www.goodreads.com/search?q=Andha+Yug', amazon: 'https://www.amazon.in/s?k=Andha+Yug+Bharati' },
+  ],
+  'mood-peaceful': [
+    { title: 'Mrityu Aur Uske Baad', author: 'Nirmal Verma', emoji: '📘', color: '#2a4a5a', why: 'Quiet, deep, honest. For a day that deserves stillness and beauty.', gr: 'https://www.goodreads.com/search?q=Nirmal+Verma', amazon: 'https://www.amazon.in/s?k=Nirmal+Verma' },
+    { title: 'Yama', author: 'Mahadevi Verma', emoji: '📕', color: '#5a2a4a', why: 'Gentle poetry for a gentle evening — Mahadevi at her most beautiful.', gr: 'https://www.goodreads.com/search?q=Mahadevi+Verma+Yama', amazon: 'https://www.amazon.in/s?k=Mahadevi+Verma+Yama' },
+  ],
+};
+
+function getBookKey() {
+  if (['sad', 'motivational', 'peaceful'].includes(currentMood)) return `mood-${currentMood}`;
+  return currentWeather in bookData ? currentWeather : 'cloudy';
+}
+
+function renderBooks() {
+  const key = getBookKey();
+  const books = bookData[key] || bookData['cloudy'];
+  const grid = document.getElementById('bookGrid');
+  grid.innerHTML = books.map(b => `
+    <div class="book-card">
+      <div class="book-spine" style="background: linear-gradient(160deg, ${b.color}, ${b.color}88);">${b.emoji}</div>
+      <div class="book-details">
+        <div class="book-title">${b.title}</div>
+        <div class="book-author">${b.author}</div>
+        <div class="book-why">${b.why}</div>
+        <div class="book-links">
+          <a href="${b.gr}" target="_blank" class="book-link">Goodreads</a>
+          <a href="${b.amazon}" target="_blank" class="book-link">Buy →</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---- TABS ----
+function showTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.dash-tab').forEach((t, i) => t.classList.remove('active'));
+  document.querySelectorAll('.dash-panel').forEach(p => p.classList.remove('active'));
+  const tabs = document.querySelectorAll('.dash-tab');
+  const tabMap = { music: 0, movies: 1, books: 2 };
+  tabs[tabMap[tab]].classList.add('active');
+  document.getElementById(`panel-${tab}`).classList.add('active');
+}
+
+// ---- NAVIGATION ----
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// ---- SCROLL REVEAL ----
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  els.forEach(el => obs.observe(el));
+}
+
+// ---- CANVAS BACKGROUND ----
+function initCanvas() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, stars = [], frame = 0;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = Array.from({ length: 80 }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random(),
+      s: 0.003 + Math.random() * 0.005,
+      phase: Math.random() * Math.PI * 2,
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+
+    // Deep forest gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0a140a');
+    grad.addColorStop(0.5, '#1a2e1a');
+    grad.addColorStop(1, '#1a1208');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Stars
+    frame++;
+    stars.forEach(s => {
+      s.a = 0.3 + 0.5 * Math.abs(Math.sin(frame * s.s + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y * 0.6, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(245,240,232,${s.a})`;
+      ctx.fill();
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  initStars();
+  draw();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+}
+
+// ---- FLOATING PARTICLES ----
+function initParticles() {
+  const container = document.getElementById('particles-container');
+
+  // Leaves
+  for (let i = 0; i < 15; i++) {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.style.left = Math.random() * 100 + 'vw';
+    leaf.style.animationDuration = (8 + Math.random() * 12) + 's';
+    leaf.style.animationDelay = (Math.random() * 15) + 's';
+    leaf.style.opacity = 0.3 + Math.random() * 0.5;
+    const hue = 80 + Math.random() * 60;
+    leaf.style.background = `hsl(${hue}, 50%, ${30 + Math.random() * 25}%)`;
+    leaf.style.width = (6 + Math.random() * 8) + 'px';
+    leaf.style.height = (10 + Math.random() * 10) + 'px';
+    container.appendChild(leaf);
+  }
+
+  // Particles (firefly-like)
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.bottom = Math.random() * 30 + '%';
+    const size = 2 + Math.random() * 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.animationDuration = (10 + Math.random() * 20) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+}
+
+// ---- RAIN EFFECT ----
+function initRain() {
+  const container = document.getElementById('particles-container');
+  if (currentWeather === 'rainy') {
+    for (let i = 0; i < 60; i++) {
+      const drop = document.createElement('div');
+      drop.className = 'rain-drop';
+      drop.style.left = Math.random() * 100 + 'vw';
+      drop.style.height = (20 + Math.random() * 40) + 'px';
+      drop.style.animationDuration = (0.5 + Math.random() * 0.8) + 's';
+      drop.style.animationDelay = (Math.random() * 2) + 's';
+      drop.style.top = '0';
+      container.appendChild(drop);
+    }
+  }
+}
+
+// ---- FIREFLIES ----
+function initFireflies() {
+  const footer = document.getElementById('footer');
+  for (let i = 0; i < 12; i++) {
+    const f = document.createElement('div');
+    f.className = 'firefly';
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const fx = (Math.random() - 0.5) * 150 + 'px';
+    const fy = (Math.random() - 0.5) * 80 + 'px';
+    const fx2 = (Math.random() - 0.5) * 200 + 'px';
+    const fy2 = (Math.random() - 0.5) * 100 + 'px';
+    f.style.cssText = `
+      left: ${x}%; top: ${y}%;
+      --fx: ${fx}; --fy: ${fy};
+      --fx2: ${fx2}; --fy2: ${fy2};
+      animation-duration: ${5 + Math.random() * 8}s;
+      animation-delay: ${Math.random() * 5}s;
+    `;
+    footer.appendChild(f);
+  }
+}
+
+// ---- HERO MESSAGES ----
+const heroMessages = [
+  "Hello Pyare Insaan 🍃 — aaj ka mausam tumhare liye kuch khaas chun kar laaya hai.",
+  "Pyare Insaan, yeh kona tumhara hai — aaj ke liye ek khoobsurat shaam tayaar hai. ✨",
+  "Hello! Yeh corner sirf tumhare liye bana hai 🌿 — mausam, mood, aur tum. Sab sahi lag raha hai.",
+  "Pyare Insaan, aaj ka din kuch bolna chahta hai — suno thoda, mehsoos karo zyada. 🌙",
+];
+
+function rotateHeroMessage() {
+  const el = document.getElementById('heroMessage');
+  let idx = 0;
+  setInterval(() => {
+    idx = (idx + 1) % heroMessages.length;
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    setTimeout(() => {
+      el.textContent = '✨  ' + heroMessages[idx];
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 400);
+  }, 6000);
+  el.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+}
+
+// ---- INIT ----
+document.addEventListener('DOMContentLoaded', () => {
+  initCanvas();
+  initParticles();
+  initReveal();
+  initFireflies();
+
+  fetchWeather().then(() => {
+    initRain();
+    renderMusic();
+    renderMovies();
+    renderBooks();
+  });
+
+  rotateHeroMessage();
+
+  // Initial render in case weather API is fast
+  renderMusic();
+  renderMovies();
+  renderBooks();
+});
+</script>
+</body>
+</html>
